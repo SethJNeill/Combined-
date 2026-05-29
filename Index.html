@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RoofBid Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0f0e;--bg2:#181817;--bg3:#222220;--card:#1c1c1a;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.14);
+  --amber:#e8a020;--amber2:#f5b840;--green:#2ea86e;--green2:#38c47f;
+  --blue2:#60a5fa;--red:#e05050;
+  --text:#f0ede6;--text2:#9c9a92;--text3:#5c5a54;
+  --ff-d:'Bebas Neue',sans-serif;--ff-b:'DM Sans',sans-serif;--ff-m:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-b);font-size:15px;line-height:1.6;overflow-x:hidden}
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(15,15,14,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;padding:0 1.5rem;gap:6px}
+.n-logo{font-family:var(--ff-d);font-size:20px;letter-spacing:.04em;color:var(--text);margin-right:1rem}
+.n-logo span{color:var(--amber)}
+.n-tab{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:none;font-family:var(--ff-b);transition:all .15s}
+.n-tab:hover{color:var(--text);background:var(--bg3)}
+.n-tab.active{color:var(--text);background:var(--bg3)}
+.n-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.n-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.n-key-status{font-size:11px;font-family:var(--ff-m);padding:3px 10px;border-radius:20px;cursor:pointer}
+.key-set{background:rgba(46,168,110,.12);color:var(--green2);border:1px solid rgba(46,168,110,.2)}
+.key-unset{background:rgba(224,80,80,.1);color:var(--red);border:1px solid rgba(224,80,80,.2)}
+/* PAGES */
+.page{display:none;min-height:calc(100vh - 58px)}
+.page.active{display:block}
+/* SHARED */
+.inner{max-width:980px;margin:0 auto;padding:2rem 1.5rem}
+.pg-title{font-family:var(--ff-d);font-size:clamp(30px,4vw,46px);line-height:1;letter-spacing:.01em;margin-bottom:.4rem}
+.pg-sub{font-size:14px;color:var(--text2);margin-bottom:1.75rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.card-title{font-size:14px;font-weight:500}
+.card-body{padding:1.25rem}
+/* FORM ELEMENTS */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:11px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select,.field textarea{font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--ff-b);padding:7px 10px;outline:none;width:100%;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.field select option{background:var(--bg2)}
+.field textarea{resize:vertical;min-height:140px;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--ff-b);border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--amber);color:#0f0f0e}.btn-primary:hover{background:var(--amber2)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green2)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-full{width:100%;justify-content:center;padding:10px}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+/* TOGGLES */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border:none}
+.tgl-info .tgl-label{font-size:13px;color:var(--text)}
+.tgl-info .tgl-sub{font-size:11px;color:var(--text3)}
+.tgl-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tgl{position:relative;width:36px;height:20px}
+.tgl input{opacity:0;width:0;height:0;position:absolute}
+.tgl-s{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;cursor:pointer;transition:background .2s}
+.tgl input:checked~.tgl-s{background:var(--green);border-color:var(--green)}
+.tgl-s:before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:var(--text3);border-radius:50%;transition:transform .2s,background .2s}
+.tgl input:checked~.tgl-s:before{transform:translateX(16px);background:#fff}
+.inp-sm{width:72px;font-size:12px;height:28px;padding:0 7px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--ff-m);text-align:right;outline:none}
+.inp-sm:focus{border-color:var(--green)}
+/* SHINGLES */
+.shingle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.sh-card{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.6rem .8rem;cursor:pointer;transition:border-color .15s}
+.sh-card:hover{border-color:var(--border2)}
+.sh-card.sel{border:2px solid var(--green);background:rgba(46,168,110,.05)}
+.sh-name{font-size:12px;font-weight:500;color:var(--text)}
+.sh-price{font-size:11px;color:var(--text2)}
+.sh-warranty{font-size:11px;color:var(--text3)}
+/* BID OUTPUT */
+.bid-out{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-top:14px}
+.bid-out-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.bid-company{font-size:15px;font-weight:500}
+.bid-address{font-size:12px;color:var(--text3);margin-top:2px}
+.bid-line{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.bid-line:last-child{border:none}
+.bid-ll{font-size:13px;color:var(--text)}
+.bid-ls{font-size:11px;color:var(--text3)}
+.bid-la{font-size:13px;font-family:var(--ff-m);color:var(--text)}
+.bid-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px;margin-top:6px;border-top:1px solid var(--border2)}
+.bid-total-lbl{font-size:15px;font-weight:500}
+.bid-total-amt{font-family:var(--ff-d);font-size:30px;color:var(--amber)}
+.savings-strip{background:rgba(46,168,110,.1);border:1px solid rgba(46,168,110,.2);border-radius:6px;padding:.5rem .75rem;margin-top:10px;font-size:12px;color:var(--green2)}
+.bid-note{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.6}
+.type-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-family:var(--ff-m);display:inline-block;margin-top:3px}
+.tb-r{background:rgba(46,168,110,.1);color:var(--green2);border:1px solid rgba(46,168,110,.2)}
+.tb-p{background:rgba(232,160,32,.1);color:var(--amber);border:1px solid rgba(232,160,32,.2)}
+/* MEAS CARD */
+.meas-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;margin-bottom:12px}
+.meas-row{display:flex;gap:1.5rem;flex-wrap:wrap}
+.meas-val{font-family:var(--ff-d);font-size:22px;color:var(--green2)}
+.meas-lbl{font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em}
+.src-badge{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(46,168,110,.1);color:var(--green2);border:1px solid rgba(46,168,110,.2);font-family:var(--ff-m);margin-top:7px;display:inline-block}
+/* ADDR ROW */
+.addr-row{display:flex;gap:8px;margin-bottom:12px}
+.addr-row input{flex:1;font-size:13px;height:36px;padding:0 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--ff-b);outline:none}
+.addr-row input:focus{border-color:var(--green)}
+.meas-btn{height:36px;padding:0 14px;font-size:13px;white-space:nowrap;flex-shrink:0}
+/* BID BANK */
+.bank-grid{display:flex;flex-direction:column;gap:10px}
+.bank-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;transition:border-color .15s}
+.bank-card:hover{border-color:var(--border2)}
+.bank-avatar{width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--text2);flex-shrink:0;font-family:var(--ff-m)}
+.bank-info{flex:1;min-width:0}
+.bank-name{font-size:14px;font-weight:500;color:var(--text)}
+.bank-meta{font-size:12px;color:var(--text3)}
+.bank-amt{font-family:var(--ff-d);font-size:22px;color:var(--amber);flex-shrink:0}
+.bank-actions{display:flex;gap:7px;flex-shrink:0}
+.stage-pill{font-size:10px;padding:2px 8px;border-radius:20px;font-family:var(--ff-m);flex-shrink:0}
+.sp-new{background:rgba(96,165,250,.1);color:var(--blue2);border:1px solid rgba(96,165,250,.2)}
+.sp-sent{background:rgba(232,160,32,.1);color:var(--amber);border:1px solid rgba(232,160,32,.2)}
+.sp-follow{background:rgba(46,168,110,.1);color:var(--green2);border:1px solid rgba(46,168,110,.2)}
+.sp-closed{background:rgba(46,168,110,.15);color:var(--green2);border:1px solid rgba(46,168,110,.3)}
+.sp-lost{background:rgba(224,80,80,.1);color:var(--red);border:1px solid rgba(224,80,80,.2)}
+.empty-state{text-align:center;padding:3rem;color:var(--text3)}
+.empty-state .es-icon{font-size:40px;margin-bottom:1rem}
+.empty-state .es-msg{font-size:14px;color:var(--text2);margin-bottom:.5rem}
+/* COMMS */
+.comms-layout{display:grid;grid-template-columns:280px 1fr;gap:1.5rem;align-items:start}
+.cl-sidebar{display:flex;flex-direction:column;gap:1rem;position:sticky;top:74px}
+.stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.sm-item{background:var(--card);padding:.65rem 1rem}
+.sm-val{font-family:var(--ff-d);font-size:22px;color:var(--amber)}
+.sm-lbl{font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em}
+.client-list-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cl-header{padding:.65rem 1rem;border-bottom:1px solid var(--border);font-size:10px;font-weight:500;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.07em}
+.cl-item{padding:.65rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;display:flex;align-items:center;gap:.65rem}
+.cl-item:last-child{border:none}
+.cl-item:hover{background:var(--bg3)}
+.cl-item.active{background:rgba(46,168,110,.07);border-left:2px solid var(--green)}
+.cl-av{width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;font-family:var(--ff-m)}
+.cl-name{font-size:13px;font-weight:500;color:var(--text)}
+.cl-meta{font-size:11px;color:var(--text3)}
+/* PIPELINE */
+.pipeline{padding:.85rem 1.25rem;border-bottom:1px solid var(--border)}
+.pipe-steps{display:flex;align-items:center}
+.ps{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ps-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11px;z-index:1;transition:all .2s}
+.ps.done .ps-dot{background:var(--green);border-color:var(--green);color:#fff}
+.ps.cur .ps-dot{background:var(--amber);border-color:var(--amber);color:#0f0f0e}
+.ps-lbl{font-size:9px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.ps.done .ps-lbl,.ps.cur .ps-lbl{color:var(--text2)}
+.ps-line{flex:1;height:2px;background:var(--border);margin-top:-13px;z-index:0}
+.ps-line.done{background:var(--green)}
+/* THREAD */
+.thread{padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:1rem}
+.msg-block{border-bottom:1px solid var(--border);padding-bottom:1rem}
+.msg-block:last-child{border:none;padding-bottom:0}
+.msg-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px}
+.msg-sender{font-size:13px;font-weight:500}
+.msg-date{font-size:11px;color:var(--text3);font-family:var(--ff-m)}
+.msg-ch{font-size:10px;padding:1px 7px;border-radius:20px;font-family:var(--ff-m)}
+.ch-e{background:rgba(96,165,250,.1);color:var(--blue2);border:1px solid rgba(96,165,250,.2)}
+.ch-s{background:rgba(46,168,110,.1);color:var(--green2);border:1px solid rgba(46,168,110,.2)}
+.msg-subj{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:4px}
+.msg-body{font-size:13px;color:var(--text2);line-height:1.75;white-space:pre-wrap;background:var(--bg3);border-radius:7px;padding:.75rem .9rem;border:1px solid var(--border)}
+.msg-status{font-size:11px;color:var(--text3);font-family:var(--ff-m);margin-top:4px}
+/* AI CARD */
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.tpl-card{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.65rem .85rem;cursor:pointer;transition:border-color .15s}
+.tpl-card:hover{border-color:var(--border2)}
+.tpl-card.sel{border:2px solid var(--green);background:rgba(46,168,110,.05)}
+.tpl-name{font-size:12px;font-weight:500;color:var(--text)}
+.tpl-desc{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4}
+.obj-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.obj-chip{font-size:12px;padding:4px 11px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);cursor:pointer;font-family:var(--ff-b);transition:all .15s}
+.obj-chip:hover,.obj-chip.sel{background:rgba(232,160,32,.1);border-color:rgba(232,160,32,.3);color:var(--amber)}
+/* SEQ */
+.seq-step{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.85rem;display:flex;gap:.85rem;align-items:flex-start}
+.seq-num{width:26px;height:26px;border-radius:50%;background:var(--bg2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--ff-m);font-size:11px;color:var(--text3);flex-shrink:0}
+.seq-title{font-size:13px;font-weight:500;color:var(--text)}
+.seq-meta{font-size:11px;color:var(--text3);margin-top:1px}
+.seq-preview{font-size:12px;color:var(--text2);margin-top:5px;font-style:italic;line-height:1.5}
+/* SETTINGS */
+.settings-section{margin-bottom:1.75rem}
+.settings-title{font-size:12px;font-weight:500;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);z-index:300;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:1.75rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:17px;font-weight:500;margin-bottom:1.25rem}
+.modal-actions{display:flex;gap:8px;margin-top:1.25rem}
+/* SPINNER */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--border2);border-top-color:var(--amber);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--green);border-radius:8px;padding:.65rem 1.1rem;font-size:13px;color:var(--green2);z-index:400;transform:translateY(10px);opacity:0;transition:all .25s;pointer-events:none;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+/* RESPONSIVE */
+@media(max-width:860px){
+  .comms-layout{grid-template-columns:1fr}
+  .cl-sidebar{position:static}
+  .shingle-grid{grid-template-columns:1fr 1fr}
+  .row3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:580px){
+  .row2,.row3{grid-template-columns:1fr}
+  .tpl-grid{grid-template-columns:1fr}
+  .shingle-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="n-logo">Roof<span>Bid</span> Pro</span>
+  <div class="n-sep"></div>
+  <button class="n-tab active" id="nav-est" onclick="showPage('estimator')">📐 Estimator</button>
+  <button class="n-tab" id="nav-bank" onclick="showPage('bank')">🗂 Bid Bank</button>
+  <button class="n-tab" id="nav-comms" onclick="showPage('comms')">💬 Client Comms</button>
+  <button class="n-tab" id="nav-settings" onclick="showPage('settings')">⚙ Settings</button>
+  <div class="n-right">
+    <span class="n-key-status key-unset" id="key-status" onclick="showPage('settings')" title="Click to add API key">API Key: Not set</span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     ESTIMATOR PAGE
+═══════════════════════════════════════════════════ -->
+<div class="page active" id="page-estimator">
+<div class="inner">
+  <div class="pg-title">Bid Estimator</div>
+  <p class="pg-sub">Enter an address to pull satellite measurements, then configure the job and generate a bid.</p>
+
+  <!-- TAB ROW -->
+  <div style="display:flex;gap:8px;margin-bottom:1.25rem">
+    <button class="btn btn-green" id="etab-rejuv" onclick="showEstTab('rejuv')">🌿 Rejuvenation</button>
+    <button class="btn btn-ghost" id="etab-replace" onclick="showEstTab('replace')">🔨 Replacement</button>
+  </div>
+
+  <!-- REJUVENATION -->
+  <div id="epanel-rejuv">
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-header"><span class="card-title">Property lookup</span><span style="font-size:11px;color:var(--text3)">Enter address or fill sq ft manually</span></div>
+      <div class="card-body">
+        <div class="addr-row">
+          <input type="text" id="r-addr" placeholder="e.g. 1432 W Garland Ave, Spokane WA"/>
+          <button class="btn btn-green meas-btn" id="r-meas-btn" onclick="doLookup('r')">🛰 Measure</button>
+        </div>
+        <div id="r-meas-card" style="display:none"></div>
+        <div class="row2">
+          <div class="field"><label>Roof area (sq ft)</label><input type="number" id="r-sqft" placeholder="2000"/></div>
+          <div class="field"><label>Pitch</label>
+            <select id="r-pitch">
+              <option value="1.0">Low / flat (≤3:12)</option>
+              <option value="1.1" selected>Medium (4:12–7:12)</option>
+              <option value="1.25">Steep (8:12–12:12)</option>
+              <option value="1.45">Very steep (>12:12)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Customer name</label><input type="text" id="r-cname" placeholder="Jane Smith"/></div>
+          <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="jane@email.com"/></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Phone</label><input type="tel" id="r-phone" placeholder="509-555-0100"/></div>
+          <div class="field"><label>Job notes (used to personalize follow-up emails)</label><input type="text" id="r-notes" placeholder="e.g. moss on north side, comparing quotes"/></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-header"><span class="card-title">Add-on services</span></div>
+      <div class="card-body" style="padding:0 1.25rem">
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Roof tune-up package</div><div class="tgl-sub">Caulking, flashings, nail pops, vent collars</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="r-tuneup-p" value="250"/><label class="tgl"><input type="checkbox" id="r-tuneup"/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Moss removal</div><div class="tgl-sub" id="r-moss-sub">$0.30/sq ft</div></div>
+          <div class="tgl-right"><label class="tgl"><input type="checkbox" id="r-moss"/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Leak repair (pre-treatment)</div><div class="tgl-sub">Minor repair before application</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="r-leak-p" value="350"/><label class="tgl"><input type="checkbox" id="r-leak"/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">3-treatment bundle (15-yr plan)</div><div class="tgl-sub">10% discount per treatment applied</div></div>
+          <div class="tgl-right"><label class="tgl"><input type="checkbox" id="r-bundle"/><span class="tgl-s"></span></label></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="genBid('rejuv')">Generate Rejuvenation Bid →</button>
+    <div id="r-bid-out"></div>
+    <div id="r-send-to-bank" style="display:none;margin-top:10px">
+      <button class="btn btn-green btn-full" onclick="saveBidToBank('rejuv')">💾 Save to Bid Bank & Start Client Comms</button>
+    </div>
+  </div>
+
+  <!-- REPLACEMENT -->
+  <div id="epanel-replace" style="display:none">
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-header"><span class="card-title">Property lookup</span></div>
+      <div class="card-body">
+        <div class="addr-row">
+          <input type="text" id="p-addr" placeholder="e.g. 712 E 37th Ave, Spokane WA"/>
+          <button class="btn btn-green meas-btn" id="p-meas-btn" onclick="doLookup('p')">🛰 Measure</button>
+        </div>
+        <div id="p-meas-card" style="display:none"></div>
+        <div class="row2">
+          <div class="field"><label>Roof area (sq ft)</label><input type="number" id="p-sqft" placeholder="2000"/></div>
+          <div class="field"><label>Pitch</label>
+            <select id="p-pitch">
+              <option value="1.0">Low / flat (≤3:12)</option>
+              <option value="1.1" selected>Medium (4:12–7:12)</option>
+              <option value="1.25">Steep (8:12–12:12)</option>
+              <option value="1.45">Very steep (>12:12)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Customer name</label><input type="text" id="p-cname" placeholder="Jane Smith"/></div>
+          <div class="field"><label>Email</label><input type="email" id="p-email" placeholder="jane@email.com"/></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Phone</label><input type="tel" id="p-phone" placeholder="509-555-0100"/></div>
+          <div class="field"><label>Job notes</label><input type="text" id="p-notes" placeholder="e.g. 22-yr-old roof, curling on south face"/></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-header"><span class="card-title">Shingle type</span></div>
+      <div class="card-body">
+        <div class="shingle-grid" id="sh-grid"></div>
+        <div style="border:1px dashed var(--border2);border-radius:7px;padding:.75rem;margin-top:4px">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:7px;font-family:var(--ff-m)">CUSTOM MATERIAL</div>
+          <div class="row3" style="margin:0">
+            <div class="field" style="margin:0"><label>Name</label><input type="text" id="sh-cname" placeholder="Metal panel" oninput="customShingle()"/></div>
+            <div class="field" style="margin:0"><label>$/sq ft installed</label><input type="number" id="sh-cprice" step="0.25" placeholder="8.50" oninput="customShingle()"/></div>
+            <div class="field" style="margin:0"><label>Warranty</label><input type="text" id="sh-cwarranty" placeholder="Lifetime" oninput="customShingle()"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="card-header"><span class="card-title">Replacement add-ons</span></div>
+      <div class="card-body" style="padding:0 1.25rem">
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Tear-off & disposal</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="p-tearoff" value="1.50" step="0.25"/><span style="font-size:11px;color:var(--text3)">/sf</span><label class="tgl"><input type="checkbox" id="p-tearoff-on" checked/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Underlayment / ice & water shield</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="p-underlay" value="0.65" step="0.05"/><span style="font-size:11px;color:var(--text3)">/sf</span><label class="tgl"><input type="checkbox" id="p-underlay-on" checked/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Ridge cap & ventilation</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="p-ridge" value="450"/><label class="tgl"><input type="checkbox" id="p-ridge-on" checked/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Flashing replacement</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="p-flashing" value="550"/><label class="tgl"><input type="checkbox" id="p-flashing-on"/><span class="tgl-s"></span></label></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tgl-info"><div class="tgl-label">Decking repair</div><div class="tgl-sub">Per sheet × quantity</div></div>
+          <div class="tgl-right"><input type="number" class="inp-sm" id="p-deck-price" value="85"/><input type="number" class="inp-sm" id="p-deck-qty" value="0" min="0" style="width:46px" placeholder="qty"/></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="genBid('replace')">Generate Replacement Bid →</button>
+    <div id="p-bid-out"></div>
+    <div id="p-send-to-bank" style="display:none;margin-top:10px">
+      <button class="btn btn-green btn-full" onclick="saveBidToBank('replace')">💾 Save to Bid Bank & Start Client Comms</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     BID BANK PAGE
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page-bank">
+<div class="inner">
+  <div class="pg-title">Bid Bank</div>
+  <p class="pg-sub">All generated bids. Click "Continue Comms" to jump straight into the follow-up workflow for any client.</p>
+  <div class="bank-grid" id="bank-grid"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     CLIENT COMMS PAGE
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page-comms">
+<div class="inner">
+  <div class="pg-title">Client Comms</div>
+  <p class="pg-sub">AI-written follow-ups personalized to each client's actual job. Track every lead from bid to signed job.</p>
+  <div class="comms-layout">
+    <!-- SIDEBAR -->
+    <div class="cl-sidebar">
+      <div class="card" style="overflow:hidden">
+        <div class="stats-mini">
+          <div class="sm-item"><div class="sm-val" id="cs-active">0</div><div class="sm-lbl">Active</div></div>
+          <div class="sm-item"><div class="sm-val" id="cs-closed">0</div><div class="sm-lbl">Closed</div></div>
+          <div class="sm-item"><div class="sm-val" id="cs-value">$0</div><div class="sm-lbl">Pending</div></div>
+          <div class="sm-item"><div class="sm-val" id="cs-rate">—</div><div class="sm-lbl">Close rate</div></div>
+        </div>
+      </div>
+      <div class="client-list-wrap">
+        <div class="cl-header">Clients</div>
+        <div id="comms-client-list"></div>
+      </div>
+    </div>
+    <!-- DETAIL -->
+    <div id="comms-detail">
+      <div class="card">
+        <div class="card-body" style="text-align:center;padding:3rem">
+          <div style="font-size:36px;margin-bottom:.75rem">💬</div>
+          <div style="font-size:14px;font-weight:500;color:var(--text2);margin-bottom:.4rem">Select a client from the list</div>
+          <div style="font-size:12px;color:var(--text3)">Or save a bid from the Estimator to create a new client</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SETTINGS PAGE
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page-settings">
+<div class="inner" style="max-width:620px">
+  <div class="pg-title">Settings</div>
+  <p class="pg-sub">Configure your company info, pricing, and API keys.</p>
+
+  <div class="settings-section">
+    <div class="settings-title">Anthropic API key (required for email generation)</div>
+    <div style="background:rgba(232,160,32,.08);border:1px solid rgba(232,160,32,.2);border-radius:7px;padding:.75rem 1rem;margin-bottom:10px;font-size:13px;color:var(--text2);line-height:1.6">
+      Get a free key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--amber)">console.anthropic.com</a> → API Keys → Create Key. Stored only in your browser.
+    </div>
+    <div class="addr-row" style="margin-bottom:0">
+      <input type="password" id="s-akey" placeholder="sk-ant-..." style="font-family:var(--ff-m);font-size:12px"/>
+      <button class="btn btn-green meas-btn" onclick="saveApiKey()">Save Key</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Google Maps API key (satellite measurement)</div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.75rem 1rem;margin-bottom:10px;font-size:13px;color:var(--text2);line-height:1.6">
+      Enable Solar API + Geocoding API at <a href="https://console.cloud.google.com" target="_blank" style="color:var(--amber)">console.cloud.google.com</a>. Without this, enter sq ft manually.
+    </div>
+    <div class="addr-row" style="margin-bottom:0">
+      <input type="password" id="s-gkey" placeholder="AIza..." style="font-family:var(--ff-m);font-size:12px"/>
+      <button class="btn btn-green meas-btn" onclick="saveGoogleKey()">Save Key</button>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Company info</div>
+    <div class="row2">
+      <div class="field"><label>Company name</label><input type="text" id="s-company" value="Roof Maxx of Spokane"/></div>
+      <div class="field"><label>Owner / rep name</label><input type="text" id="s-owner" value="Mike"/></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Phone</label><input type="text" id="s-phone" value="509-954-1786"/></div>
+      <div class="field"><label>State tax (%)</label><input type="number" id="s-tax" value="8.9" step="0.1"/></div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Rejuvenation pricing</div>
+    <div class="row2">
+      <div class="field"><label>Base treatment ($/sq ft)</label><input type="number" id="s-rejuv-base" value="1.60" step="0.05"/></div>
+      <div class="field"><label>Moss removal ($/sq ft)</label><input type="number" id="s-moss-psf" value="0.30" step="0.05"/></div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Shingle options</div>
+    <div id="s-shingle-editor"></div>
+    <button class="btn btn-ghost" style="margin-top:8px;width:100%;justify-content:center" onclick="addShingle()">+ Add shingle type</button>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Waste factor</div>
+    <div class="row2">
+      <div class="field"><label>Waste factor (%)</label><input type="number" id="s-waste" value="12" step="1"/></div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-full" onclick="saveSettings()">Save All Settings</button>
+  <div id="s-saved" style="display:none;text-align:center;margin-top:8px;font-size:13px;color:var(--green2)">✓ Settings saved</div>
+</div>
+</div>
+
+<!-- KEY MODAL -->
+<div class="modal-bg" id="key-modal">
+  <div class="modal">
+    <h3>Anthropic API Key Required</h3>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.7">
+      To generate AI-written emails, add your Anthropic API key. Get one free at
+      <a href="https://console.anthropic.com" target="_blank" style="color:var(--amber)">console.anthropic.com</a> → API Keys.
+      The key is stored only in your browser and never sent anywhere except Anthropic's API.
+    </p>
+    <div class="field"><label>Anthropic API Key</label><input type="password" id="km-key" placeholder="sk-ant-..."/></div>
+    <div class="modal-actions">
+      <button class="btn btn-green" onclick="saveKeyFromModal()">Save & Continue</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('key-modal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════
+const API_URL = 'https://api.anthropic.com/v1/messages';
+let APP = {
+  akey: localStorage.getItem('rbp_akey') || '',
+  gkey: localStorage.getItem('rbp_gkey') || '',
+  company: 'Roof Maxx of Spokane',
+  owner: 'Mike',
+  phone: '509-954-1786',
+  tax: 8.9, waste: 12,
+  rejuvBase: 1.60, mossPsf: 0.30,
+  shingles: [
+    {id:1,name:'3-tab asphalt (standard)',psf:4.50,warranty:'25 yr'},
+    {id:2,name:'Architectural / dimensional',psf:5.75,warranty:'30 yr'},
+    {id:3,name:'Malarkey Vista AR',psf:7.20,warranty:'45 yr'},
+    {id:4,name:'Impact-resistant class 4',psf:8.50,warranty:'50 yr'},
+    {id:5,name:'Metal standing seam',psf:12.00,warranty:'Lifetime'},
+    {id:6,name:'Cedar shake (synthetic)',psf:9.25,warranty:'30 yr'},
+  ],
+  selShingle: 2, customSh: null,
+  bids: [],
+  activeCommsId: null,
+  selTpl: null, selObj: null,
+  lastBid: { rejuv: null, replace: null },
+  generating: false
+};
+
+// load saved bids
+try { const b = localStorage.getItem('rbp_bids'); if(b) APP.bids = JSON.parse(b); } catch(e){}
+
+function saveBids() { try { localStorage.setItem('rbp_bids', JSON.stringify(APP.bids)); } catch(e){} }
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function showPage(p) {
+  ['estimator','bank','comms','settings'].forEach(x => {
+    document.getElementById('page-'+x).classList.toggle('active', x===p);
+    document.getElementById('nav-'+x.replace('settings','settings')).classList.toggle('active', x===p);
+    const el = document.getElementById('nav-'+x);
+    if(el) el.classList.toggle('active', x===p);
+  });
+  if(p==='bank') renderBank();
+  if(p==='comms') { renderCommsList(); renderCommsStats(); }
+  if(p==='settings') { renderShingleEditor(); loadSettingsForm(); }
+}
+
+// fix nav ids
+document.querySelectorAll('.n-tab').forEach(t => {
+  const id = t.id;
+  t.onclick = function() {
+    const pg = id.replace('nav-','');
+    showPage(pg);
+  };
+});
+
+function showEstTab(t) {
+  document.getElementById('epanel-rejuv').style.display = t==='rejuv' ? '' : 'none';
+  document.getElementById('epanel-replace').style.display = t==='replace' ? '' : 'none';
+  document.getElementById('etab-rejuv').className = 'btn ' + (t==='rejuv' ? 'btn-green' : 'btn-ghost');
+  document.getElementById('etab-replace').className = 'btn ' + (t==='replace' ? 'btn-green' : 'btn-ghost');
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function loadSettingsForm() {
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.value=val; };
+  set('s-company', APP.company); set('s-owner', APP.owner); set('s-phone', APP.phone);
+  set('s-tax', APP.tax); set('s-waste', APP.waste);
+  set('s-rejuv-base', APP.rejuvBase); set('s-moss-psf', APP.mossPsf);
+  if(APP.akey) document.getElementById('s-akey').value = APP.akey;
+  if(APP.gkey) document.getElementById('s-gkey').value = APP.gkey;
+  updateKeyStatus();
+}
+
+function saveSettings() {
+  const g = id => document.getElementById(id)?.value;
+  APP.company = g('s-company') || APP.company;
+  APP.owner = g('s-owner') || APP.owner;
+  APP.phone = g('s-phone') || APP.phone;
+  APP.tax = parseFloat(g('s-tax')) || APP.tax;
+  APP.waste = parseFloat(g('s-waste')) || APP.waste;
+  APP.rejuvBase = parseFloat(g('s-rejuv-base')) || APP.rejuvBase;
+  APP.mossPsf = parseFloat(g('s-moss-psf')) || APP.mossPsf;
+  document.getElementById('r-moss-sub').textContent = '$'+APP.mossPsf.toFixed(2)+'/sq ft';
+  readShingleEditor();
+  renderShGrid();
+  const m = document.getElementById('s-saved');
+  m.style.display='block'; setTimeout(()=>m.style.display='none',2000);
+  toast('Settings saved');
+}
+
+function saveApiKey() {
+  const k = document.getElementById('s-akey').value.trim();
+  if(!k) { toast('Enter your API key first'); return; }
+  APP.akey = k;
+  localStorage.setItem('rbp_akey', k);
+  updateKeyStatus();
+  toast('Anthropic API key saved');
+}
+
+function saveGoogleKey() {
+  const k = document.getElementById('s-gkey').value.trim();
+  APP.gkey = k;
+  localStorage.setItem('rbp_gkey', k);
+  toast('Google Maps key saved');
+}
+
+function saveKeyFromModal() {
+  const k = document.getElementById('km-key').value.trim();
+  if(!k) { toast('Enter a key'); return; }
+  APP.akey = k;
+  localStorage.setItem('rbp_akey', k);
+  document.getElementById('key-modal').classList.remove('open');
+  updateKeyStatus();
+  toast('API key saved — now generating your message…');
+  // retry generation if we were mid-flow
+  if(APP._pendingGenClient) { setTimeout(()=>genCommsMsg(APP._pendingGenClient), 300); APP._pendingGenClient=null; }
+}
+
+function updateKeyStatus() {
+  const el = document.getElementById('key-status');
+  if(APP.akey) { el.className='n-key-status key-set'; el.textContent='API Key: Set ✓'; }
+  else { el.className='n-key-status key-unset'; el.textContent='API Key: Not set'; }
+}
+updateKeyStatus();
+
+// ═══════════════════════════════════════════════════
+// SHINGLES
+// ═══════════════════════════════════════════════════
+function renderShGrid() {
+  const g = document.getElementById('sh-grid'); if(!g) return;
+  g.innerHTML = APP.shingles.map(s=>`
+    <div class="sh-card${s.id===APP.selShingle?' sel':''}" onclick="selSh(${s.id})">
+      <div class="sh-name">${s.name}</div>
+      <div class="sh-price">$${s.psf.toFixed(2)}/sq ft</div>
+      <div class="sh-warranty">${s.warranty}</div>
+    </div>`).join('');
+}
+function selSh(id){APP.selShingle=id;APP.customSh=null;renderShGrid();}
+function customShingle(){
+  const n=document.getElementById('sh-cname').value;
+  const p=parseFloat(document.getElementById('sh-cprice').value);
+  const w=document.getElementById('sh-cwarranty').value;
+  if(n&&p){APP.selShingle=-1;APP.customSh={id:-1,name:n,psf:p,warranty:w||'N/A'};renderShGrid();}
+}
+function getSelShingle(){
+  if(APP.selShingle===-1) return APP.customSh;
+  return APP.shingles.find(s=>s.id===APP.selShingle)||APP.shingles[1];
+}
+function renderShingleEditor(){
+  const c=document.getElementById('s-shingle-editor'); if(!c) return;
+  c.innerHTML=APP.shingles.map((s,i)=>`
+    <div style="display:grid;grid-template-columns:1fr 75px 75px 28px;gap:6px;margin-bottom:6px;align-items:center">
+      <input type="text" value="${s.name}" style="font-size:12px;height:30px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);padding:0 8px;outline:none" onchange="APP.shingles[${i}].name=this.value"/>
+      <input type="number" value="${s.psf}" step="0.25" style="font-size:12px;height:30px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);padding:0 6px;text-align:right;outline:none" onchange="APP.shingles[${i}].psf=parseFloat(this.value)"/>
+      <input type="text" value="${s.warranty}" style="font-size:12px;height:30px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text);padding:0 6px;outline:none" onchange="APP.shingles[${i}].warranty=this.value"/>
+      <button onclick="APP.shingles.splice(${i},1);renderShingleEditor();renderShGrid()" style="height:28px;font-size:15px;color:var(--red);background:none;border:none;cursor:pointer">×</button>
+    </div>`).join('') +
+    `<div style="display:grid;grid-template-columns:1fr 75px 75px 28px;gap:6px"><span style="font-size:10px;color:var(--text3);font-family:var(--ff-m)">Name</span><span style="font-size:10px;color:var(--text3);font-family:var(--ff-m)">$/sf</span><span style="font-size:10px;color:var(--text3);font-family:var(--ff-m)">Warranty</span><span></span></div>`;
+}
+function addShingle(){
+  APP.shingles.push({id:Date.now(),name:'New shingle type',psf:6.00,warranty:'30 yr'});
+  renderShingleEditor(); renderShGrid();
+}
+function readShingleEditor(){} // values bound via onchange
+
+// ═══════════════════════════════════════════════════
+// SATELLITE LOOKUP
+// ═══════════════════════════════════════════════════
+async function doLookup(prefix) {
+  const addr = document.getElementById(prefix+'-addr').value.trim();
+  if(!addr){toast('Enter an address first');return;}
+  const btn = document.getElementById(prefix+'-meas-btn');
+  btn.disabled=true; btn.textContent='Looking up…';
+  try {
+    const geo = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1`,{headers:{'Accept-Language':'en','User-Agent':'RoofBidPro/1.0'}});
+    const gd = await geo.json();
+    if(!gd.length) throw new Error('Address not found. Try adding city and state.');
+    const {lat,lon} = gd[0];
+    let sqft=null, pitch=null, segs=null, qual='', imgDate='';
+    if(APP.gkey) {
+      try {
+        const sr = await fetch(`https://solar.googleapis.com/v1/buildingInsights:findClosest?location.latitude=${lat}&location.longitude=${lon}&key=${APP.gkey}`);
+        const sd = await sr.json();
+        if(sd.solarPotential) {
+          sqft = Math.round((sd.solarPotential.wholeRoofStats?.areaMeters2||0)*10.764);
+          const sg = sd.solarPotential.roofSegmentStats||[];
+          segs = sg.length;
+          if(sg.length){
+            const ta=sg.reduce((s,x)=>s+(x.stats?.areaMeters2||0),0);
+            const wp=sg.reduce((s,x)=>{const a=x.stats?.areaMeters2||0;return s+(a/(ta||1))*(x.pitchDegrees||15);},0);
+            pitch = Math.round(Math.tan(wp*Math.PI/180)*12)+':12';
+          }
+          qual = sd.imageryQuality||'HIGH';
+          if(sd.imageryDate) imgDate=`${sd.imageryDate.year}-${String(sd.imageryDate.month).padStart(2,'0')}`;
+        }
+      } catch(e){console.warn('Solar API:',e);}
+    }
+    const measEl = document.getElementById(prefix+'-meas-card');
+    if(sqft && sqft > 0) {
+      measEl.style.display='block';
+      measEl.innerHTML=`<div class="meas-card">
+        <div class="meas-row">
+          <div><div class="meas-val">${sqft.toLocaleString()}</div><div class="meas-lbl">Sq ft</div></div>
+          <div><div class="meas-val">${pitch||'—'}</div><div class="meas-lbl">Pitch</div></div>
+          <div><div class="meas-val">${segs||'—'}</div><div class="meas-lbl">Segments</div></div>
+          ${qual?`<div><div class="meas-val" style="font-size:14px;padding-top:4px">${qual}</div><div class="meas-lbl">Quality</div></div>`:''}
+        </div>
+        <span class="src-badge">Google Solar API ✓</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:8px">${imgDate?'Imagery: '+imgDate:''}</span>
+      </div>`;
+      document.getElementById(prefix+'-sqft').value=sqft;
+      if(pitch){ const pm=getPitchMult(pitch); document.getElementById(prefix+'-pitch').value=pm; }
+    } else {
+      measEl.style.display='none';
+      toast(APP.gkey?'Solar API returned no data — enter sq ft manually':'Add a Google Maps API key in Settings to enable auto-measurement');
+    }
+  } catch(e){ toast('Lookup failed: '+e.message); }
+  btn.disabled=false; btn.innerHTML='🛰 Measure';
+}
+
+function getPitchMult(p){if(!p)return'1.1';const n=parseInt(p);if(isNaN(n))return'1.1';if(n<=3)return'1.0';if(n<=7)return'1.1';if(n<=12)return'1.25';return'1.45';}
+function pitchLabel(v){return{1.0:'Low/flat',1.1:'Medium',1.25:'Steep',1.45:'Very steep'}[parseFloat(v)]||'Medium';}
+
+// ═══════════════════════════════════════════════════
+// BID GENERATION
+// ═══════════════════════════════════════════════════
+function v(id){return document.getElementById(id)?.value||'';}
+function vf(id,def=0){return parseFloat(document.getElementById(id)?.value)||def;}
+function vc(id){return document.getElementById(id)?.checked||false;}
+
+function genBid(type) {
+  if(type==='rejuv') {
+    const sqft=vf('r-sqft'); if(!sqft){toast('Enter or measure a roof area');return;}
+    const pitch=vf('r-pitch',1.1); const base=APP.rejuvBase; const tax=APP.tax/100;
+    const bundle=vc('r-bundle'); const disc=bundle?0.9:1;
+    const tmt=sqft*base*pitch*disc;
+    let lines=[{label:'Roof Maxx treatment',sub:`${sqft.toLocaleString()} sf × $${base.toFixed(2)}${pitch>1?' × '+pitch+'× pitch':''}${bundle?' (10% bundle disc.)':''}`,amt:tmt}];
+    let sub=tmt;
+    if(vc('r-tuneup')){const p=vf('r-tuneup-p',250);lines.push({label:'Roof tune-up package',sub:'Caulking, flashings, nail pops',amt:p});sub+=p;}
+    if(vc('r-moss')){const mp=APP.mossPsf;const mc=sqft*mp;lines.push({label:'Moss removal',sub:`${sqft.toLocaleString()} sf × $${mp.toFixed(2)}`,amt:mc});sub+=mc;}
+    if(vc('r-leak')){const p=vf('r-leak-p',350);lines.push({label:'Leak repair',sub:'Pre-treatment',amt:p});sub+=p;}
+    const taxAmt=sub*tax; const total=sub+taxAmt;
+    const savings=Math.max(0,Math.round(sub*6-total));
+    const bid={
+      id:Date.now(),type:'rejuv',jobType:'Rejuvenation',
+      address:v('r-addr'),cname:v('r-cname'),email:v('r-email'),phone:v('r-phone'),notes:v('r-notes'),
+      sqft,pitch,lines,sub,taxAmt,total,savings:`Saves ~$${savings.toLocaleString()} vs full replacement`,
+      note:bundle?'3-treatment 15-year plan — reapply every 5 years.':'Reapplied every 5 years, up to 3× (15 years extended life).',
+      date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+      stage:'new',messages:[]
+    };
+    APP.lastBid.rejuv=bid;
+    renderBidOutput('r-bid-out',bid);
+    document.getElementById('r-send-to-bank').style.display='block';
+  } else {
+    const sqft=vf('p-sqft'); if(!sqft){toast('Enter or measure a roof area');return;}
+    const sh=getSelShingle(); if(!sh){toast('Select a shingle type');return;}
+    const pitch=vf('p-pitch',1.1); const tax=APP.tax/100; const waste=APP.waste/100;
+    const wasted=sqft*(1+waste);
+    const mat=wasted*sh.psf;
+    let lines=[{label:sh.name,sub:`${Math.round(wasted).toLocaleString()} sf installed (${Math.round(APP.waste)}% waste) × $${sh.psf.toFixed(2)}`,amt:mat}];
+    let sub=mat;
+    if(vc('p-tearoff-on')){const p=vf('p-tearoff',1.5)*sqft;lines.push({label:'Tear-off & disposal',sub:`${sqft.toLocaleString()} sf`,amt:p});sub+=p;}
+    if(vc('p-underlay-on')){const p=vf('p-underlay',.65)*sqft;lines.push({label:'Underlayment / ice & water shield',sub:`${sqft.toLocaleString()} sf`,amt:p});sub+=p;}
+    if(vc('p-ridge-on')){const p=vf('p-ridge',450);lines.push({label:'Ridge cap & ventilation',sub:'',amt:p});sub+=p;}
+    if(vc('p-flashing-on')){const p=vf('p-flashing',550);lines.push({label:'Flashing replacement',sub:'',amt:p});sub+=p;}
+    const sheets=parseInt(document.getElementById('p-deck-qty').value)||0;
+    if(sheets>0){const p=vf('p-deck-price',85)*sheets;lines.push({label:'Decking repair',sub:`${sheets} sheets`,amt:p});sub+=p;}
+    const taxAmt=sub*tax; const total=sub+taxAmt;
+    const bid={
+      id:Date.now(),type:'replace',jobType:'Full Replacement ('+sh.name+')',
+      address:v('p-addr'),cname:v('p-cname'),email:v('p-email'),phone:v('p-phone'),notes:v('p-notes'),
+      sqft,pitch,lines,sub,taxAmt,total,savings:null,
+      note:`${sh.name} — ${sh.warranty} warranty. Waste factor: ${Math.round(APP.waste)}%.`,
+      date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+      stage:'new',messages:[]
+    };
+    APP.lastBid.replace=bid;
+    renderBidOutput('p-bid-out',bid);
+    document.getElementById('p-send-to-bank').style.display='block';
+  }
+}
+
+function renderBidOutput(targetId, bid) {
+  const el=document.getElementById(targetId); if(!el) return;
+  const linesHtml=bid.lines.map(l=>`
+    <div class="bid-line">
+      <div><div class="bid-ll">${l.label}</div>${l.sub?`<div class="bid-ls">${l.sub}</div>`:''}</div>
+      <div class="bid-la">$${Math.round(l.amt).toLocaleString()}</div>
+    </div>`).join('');
+  el.innerHTML=`<div class="bid-out">
+    <div class="bid-out-head">
+      <div>
+        <div class="bid-company">${APP.company}</div>
+        <div class="bid-address">${bid.address||'Property address'}${bid.cname?' · '+bid.cname:''}</div>
+        ${bid.phone?`<div class="bid-address">${bid.phone}</div>`:''}
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;color:var(--text3)">${bid.date}</div>
+        <div class="type-badge ${bid.type==='rejuv'?'tb-r':'tb-p'}">${bid.type==='rejuv'?'Rejuvenation':'Replacement'}</div>
+      </div>
+    </div>
+    ${linesHtml}
+    <div class="bid-line"><div class="bid-ll">Subtotal</div><div class="bid-la">$${Math.round(bid.sub).toLocaleString()}</div></div>
+    <div class="bid-line"><div class="bid-ll">WA tax (${APP.tax}%)</div><div class="bid-la">$${Math.round(bid.taxAmt).toLocaleString()}</div></div>
+    <div class="bid-total"><span class="bid-total-lbl">Total estimate</span><span class="bid-total-amt">$${Math.round(bid.total).toLocaleString()}</span></div>
+    ${bid.savings?`<div class="savings-strip">🌿 ${bid.savings}</div>`:''}
+    <div class="bid-note">${bid.note}</div>
+  </div>`;
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ═══════════════════════════════════════════════════
+// BID BANK
+// ═══════════════════════════════════════════════════
+function saveBidToBank(type) {
+  const bid = APP.lastBid[type]; if(!bid) return;
+  if(!bid.cname){toast('Add a customer name before saving');return;}
+  // avoid dupes
+  const exists = APP.bids.find(b=>b.id===bid.id);
+  if(!exists) APP.bids.unshift(bid);
+  saveBids();
+  toast(`${bid.cname} saved to Bid Bank`);
+  showPage('bank');
+}
+
+function renderBank() {
+  const el = document.getElementById('bank-grid');
+  if(!APP.bids.length){
+    el.innerHTML=`<div class="empty-state"><div class="es-icon">🗂</div><div class="es-msg">No bids saved yet</div><div>Generate a bid in the Estimator and click "Save to Bid Bank"</div></div>`;
+    return;
+  }
+  el.innerHTML=APP.bids.map(b=>`
+    <div class="bank-card">
+      <div class="bank-avatar">${(b.cname||'?').split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+      <div class="bank-info">
+        <div class="bank-name">${b.cname||'Unnamed'}</div>
+        <div class="bank-meta">${b.address||''} · ${b.jobType} · ${b.sqft.toLocaleString()} sf · ${b.date}</div>
+      </div>
+      <div class="bank-amt">$${Math.round(b.total).toLocaleString()}</div>
+      <span class="stage-pill sp-${b.stage}">${stageLabel(b.stage)}</span>
+      <div class="bank-actions">
+        <button class="btn btn-ghost" onclick="viewBidDetails(${b.id})">View Bid</button>
+        <button class="btn btn-green" onclick="openCommsForBid(${b.id})">Continue Comms →</button>
+        <button class="btn btn-ghost" style="color:var(--red);border-color:transparent" onclick="deleteBid(${b.id})" title="Delete">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteBid(id){
+  APP.bids=APP.bids.filter(b=>b.id!==id);
+  saveBids(); renderBank();
+}
+
+function viewBidDetails(id){
+  const bid=APP.bids.find(b=>b.id===id); if(!bid) return;
+  // show in a modal or navigate to estimator with output
+  toast('Showing bid for '+bid.cname);
+  // render in a floating card
+  let existing=document.getElementById('bank-detail-modal');
+  if(!existing){
+    existing=document.createElement('div');
+    existing.id='bank-detail-modal';
+    existing.className='modal-bg';
+    existing.onclick=function(e){if(e.target===this)this.classList.remove('open');};
+    document.body.appendChild(existing);
+  }
+  existing.innerHTML=`<div class="modal" style="max-width:560px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="margin:0">Bid — ${bid.cname}</h3>
+      <button class="btn btn-ghost" onclick="document.getElementById('bank-detail-modal').classList.remove('open')">Close</button>
+    </div>
+    <div id="bank-detail-inner"></div>
+  </div>`;
+  existing.classList.add('open');
+  renderBidOutput('bank-detail-inner', bid);
+}
+
+function openCommsForBid(id){
+  const bid=APP.bids.find(b=>b.id===id); if(!bid) return;
+  APP.activeCommsId=id;
+  APP.selTpl=null; APP.selObj=null;
+  showPage('comms');
+  setTimeout(()=>renderCommsDetail(id), 50);
+}
+
+// ═══════════════════════════════════════════════════
+// CLIENT COMMS
+// ═══════════════════════════════════════════════════
+function stageLabel(s){return{new:'New',sent:'Bid Sent',follow:'Following Up',closed:'Closed ✓',lost:'Lost'}[s]||s;}
+
+function renderCommsStats(){
+  const active=APP.bids.filter(b=>b.stage!=='closed'&&b.stage!=='lost').length;
+  const closed=APP.bids.filter(b=>b.stage==='closed').length;
+  const pending=APP.bids.filter(b=>b.stage!=='closed'&&b.stage!=='lost').reduce((s,b)=>s+b.total,0);
+  const denom=APP.bids.filter(b=>b.stage==='closed'||b.stage==='lost').length;
+  document.getElementById('cs-active').textContent=active;
+  document.getElementById('cs-closed').textContent=closed;
+  document.getElementById('cs-value').textContent='$'+Math.round(pending).toLocaleString();
+  document.getElementById('cs-rate').textContent=denom?Math.round(closed/denom*100)+'%':'—';
+}
+
+function renderCommsList(){
+  const el=document.getElementById('comms-client-list'); if(!el) return;
+  if(!APP.bids.length){
+    el.innerHTML=`<div style="padding:1rem;font-size:12px;color:var(--text3)">No clients yet — generate a bid first.</div>`;
+    return;
+  }
+  el.innerHTML=APP.bids.map(b=>`
+    <div class="cl-item${b.id===APP.activeCommsId?' active':''}" onclick="selectCommsClient(${b.id})">
+      <div class="cl-av">${(b.cname||'?').split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cl-name">${b.cname||'Unnamed'}</div>
+        <div class="cl-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.jobType}</div>
+      </div>
+      <span class="stage-pill sp-${b.stage}" style="flex-shrink:0">${stageLabel(b.stage)}</span>
+    </div>`).join('');
+}
+
+function selectCommsClient(id){
+  APP.activeCommsId=id; APP.selTpl=null; APP.selObj=null;
+  renderCommsList(); renderCommsDetail(id);
+}
+
+function renderCommsDetail(id){
+  const bid=APP.bids.find(b=>b.id===id); if(!bid) return;
+  const fname=(bid.cname||'Client').split(' ')[0];
+  const stages=['new','sent','follow','closed'];
+  const si=stages.indexOf(bid.stage);
+  const templates=[
+    {id:'initial',name:'Initial bid email',desc:'Professional delivery — includes their numbers and savings vs replacement'},
+    {id:'followup1',name:'Follow-up #1 (48 hrs)',desc:'References their specific roof. Adds real value, not "just checking in"'},
+    {id:'followup2',name:'Follow-up #2 (5 days)',desc:'Soft urgency, addresses hesitation, leaves door open'},
+    {id:'followup3',name:'Final touch (10 days)',desc:'Genuine last message — no hard sell, keeps relationship warm'},
+    {id:'objection',name:'Handle an objection',desc:'They pushed back — respond with their actual job numbers'},
+    {id:'confirmed',name:'Job confirmed',desc:'Warm confirmation with clear next steps'},
+  ];
+  const detailEl=document.getElementById('comms-detail');
+  detailEl.innerHTML=`
+  <!-- CLIENT HEADER -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:.85rem">
+        <div class="cl-av" style="width:42px;height:42px;font-size:16px">${(bid.cname||'?').split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+        <div>
+          <div style="font-size:16px;font-weight:500">${bid.cname||'Unnamed'}</div>
+          <div style="font-size:12px;color:var(--text3)">${bid.email||''} ${bid.phone?'· '+bid.phone:''}</div>
+          <div style="font-size:12px;color:var(--text3)">${bid.address||''}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="setStage(${bid.id},'sent')">Bid Sent</button>
+        <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="setStage(${bid.id},'follow')">Following Up</button>
+        <button class="btn btn-green" style="font-size:12px;padding:5px 12px" onclick="setStage(${bid.id},'closed')">Closed ✓</button>
+        <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;color:var(--red)" onclick="setStage(${bid.id},'lost')">Lost</button>
+      </div>
+    </div>
+    <!-- BID SUMMARY -->
+    <div style="padding:.85rem 1.25rem;border-bottom:1px solid var(--border);display:flex;gap:1.5rem;flex-wrap:wrap">
+      <div><div style="font-family:var(--ff-m);font-size:16px;color:var(--amber)">$${Math.round(bid.total).toLocaleString()}</div><div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em">Bid total</div></div>
+      <div><div style="font-family:var(--ff-m);font-size:16px">${bid.sqft.toLocaleString()} sf</div><div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em">Roof area</div></div>
+      <div><div style="font-size:13px;font-weight:500">${bid.jobType}</div><div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em">Job type</div></div>
+      <div><div style="font-family:var(--ff-m);font-size:16px">${bid.messages.length}</div><div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em">Messages</div></div>
+      ${bid.notes?`<div style="flex:2"><div style="font-size:12px;color:var(--text2);line-height:1.4">${bid.notes}</div><div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.05em">Job notes</div></div>`:''}
+    </div>
+    <!-- PIPELINE -->
+    <div class="pipeline">
+      <div class="pipe-steps">
+        <div class="ps done"><div class="ps-dot">✓</div><div class="ps-lbl">Created</div></div>
+        <div class="ps-line${si>=1?' done':''}"></div>
+        <div class="ps${si===1?' cur':si>1?' done':''}"><div class="ps-dot">${si>1?'✓':'2'}</div><div class="ps-lbl">Sent</div></div>
+        <div class="ps-line${si>=2?' done':''}"></div>
+        <div class="ps${si===2?' cur':si>2?' done':''}"><div class="ps-dot">${si>2?'✓':'3'}</div><div class="ps-lbl">Follow-up</div></div>
+        <div class="ps-line${si>=3?' done':''}"></div>
+        <div class="ps${si===3?' cur':''}"><div class="ps-dot">${si===3?'✓':'4'}</div><div class="ps-lbl">Closed</div></div>
+      </div>
+    </div>
+    <!-- MESSAGE THREAD -->
+    <div class="thread">
+      <div style="font-size:10px;font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.07em;color:var(--text3)">Message history (${bid.messages.length})</div>
+      ${bid.messages.length===0?`<div style="font-size:13px;color:var(--text3)">No messages yet — generate the initial bid email below.</div>`:
+        bid.messages.map(m=>`
+        <div class="msg-block">
+          <div class="msg-meta">
+            <span class="msg-sender">${m.sender}</span>
+            <span class="msg-date">${m.date}</span>
+            <span class="msg-ch ${m.channel==='email'?'ch-e':'ch-s'}">${m.channel.toUpperCase()}</span>
+          </div>
+          ${m.subject?`<div class="msg-subj">Subject: ${m.subject}</div>`:''}
+          <div class="msg-body">${m.body}</div>
+          <div class="msg-status">${m.status||''}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- AI MESSAGE GENERATOR -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-header">
+      <div>
+        <span class="card-title">✦ AI Message Generator</span>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">Personalized to ${fname}'s actual job — not a generic template</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="font-size:10px;color:var(--text3);font-family:var(--ff-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Select message type</div>
+      <div class="tpl-grid">
+        ${templates.map(t=>`
+          <div class="tpl-card${APP.selTpl===t.id?' sel':''}" onclick="selTpl('${t.id}',${bid.id})">
+            <div class="tpl-name">${t.name}</div>
+            <div class="tpl-desc">${t.desc}</div>
+          </div>`).join('')}
+      </div>
+      <div id="obj-section" style="display:${APP.selTpl==='objection'?'block':'none'};margin-bottom:12px">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:6px">What did ${fname} say?</div>
+        <div class="obj-chips">
+          ${["It's too expensive","I need to think about it","I'm getting other quotes","My roof looks fine to me","I'll wait until next year","I need to talk to my spouse"].map(o=>
+            `<button class="obj-chip${APP.selObj===o?' sel':''}" onclick="selObj(this,'${o.replace(/'/g,"\\'")}'">${o}</button>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="gen-msg-btn" onclick="genCommsMsg(${bid.id})" style="margin-bottom:12px">
+        <span class="spin" id="gen-spin" style="display:none"></span>
+        <span id="gen-btn-txt">✦ Generate message for ${fname}</span>
+      </button>
+      <div class="field">
+        <label>Subject line</label>
+        <input type="text" id="ai-subject" placeholder="Will appear here after generating…"/>
+      </div>
+      <div class="field">
+        <label>Message body — edit freely before sending</label>
+        <textarea id="ai-body" placeholder="Select a message type above, then click Generate…"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-green" onclick="sendCommsMsg(${bid.id},'email')">Send as Email</button>
+        <button class="btn btn-primary" onclick="sendCommsMsg(${bid.id},'sms')">Send as SMS</button>
+        <button class="btn btn-ghost" onclick="copyMsg()">Copy Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO SEQUENCE -->
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Auto follow-up sequence</div><div style="font-size:12px;color:var(--text3);margin-top:2px">5-touch sequence — all personalized to ${fname}, timed automatically</div></div>
+      <button class="btn btn-primary" onclick="activateSeq(${bid.id})">Activate for ${fname}</button>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:.75rem">
+      ${[
+        {n:1,day:0,title:'Initial bid email',ch:'Email',preview:`"Hi ${fname}, great meeting you today. Here's your estimate for the ${bid.jobType} at ${(bid.address||'your property').split(',')[0]}…"`},
+        {n:2,day:2,title:'First follow-up',ch:'Email',preview:`"Just wanted to check in on that estimate, ${fname}. One thing worth knowing about your roof…"`},
+        {n:3,day:5,title:'Value-add follow-up',ch:'Email',preview:`"${fname}, I came across something relevant to your situation and wanted to share it…"`},
+        {n:4,day:7,title:'SMS nudge',ch:'SMS',preview:`"Hi ${fname}, Mike from Roof Maxx. Making sure my emails got through — happy to answer any questions."`},
+        {n:5,day:10,title:'Final touch',ch:'Email',preview:`"${fname}, last message from me. No pressure at all — just want to leave the door open if the timing changes…"`},
+      ].map(s=>`
+        <div class="seq-step">
+          <div class="seq-num">${s.n}</div>
+          <div style="flex:1">
+            <div class="seq-title">${s.title} <span style="color:var(--text3);font-weight:400">· Day ${s.day}</span></div>
+            <div class="seq-meta">${s.ch} · ${s.day===0?'Immediately after bid created':`${s.day} days after bid sent`}</div>
+            <div class="seq-preview">${s.preview}</div>
+          </div>
+          <span class="stage-pill sp-new" style="flex-shrink:0">Ready</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// COMMS ACTIONS
+// ═══════════════════════════════════════════════════
+function selTpl(id, bidId) {
+  APP.selTpl=id;
+  const objSec=document.getElementById('obj-section');
+  if(objSec) objSec.style.display=id==='objection'?'block':'none';
+  document.querySelectorAll('.tpl-card').forEach(c=>c.classList.remove('sel'));
+  const tpls=['initial','followup1','followup2','followup3','objection','confirmed'];
+  const cards=document.querySelectorAll('.tpl-card');
+  const idx=tpls.indexOf(id); if(cards[idx]) cards[idx].classList.add('sel');
+}
+
+function selObj(el,txt){
+  document.querySelectorAll('.obj-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel'); APP.selObj=txt;
+}
+
+async function genCommsMsg(bidId) {
+  if(!APP.akey){
+    APP._pendingGenClient=bidId;
+    document.getElementById('key-modal').classList.add('open');
+    document.getElementById('km-key').focus();
+    return;
+  }
+  if(!APP.selTpl){toast('Select a message type first');return;}
+  if(APP.generating)return;
+  APP.generating=true;
+
+  const bid=APP.bids.find(b=>b.id===bidId); if(!bid){APP.generating=false;return;}
+  const fname=(bid.cname||'there').split(' ')[0];
+
+  const btn=document.getElementById('gen-msg-btn');
+  const spin=document.getElementById('gen-spin');
+  const btnTxt=document.getElementById('gen-btn-txt');
+  if(btn) btn.disabled=true;
+  if(spin) spin.style.display='inline-block';
+  if(btnTxt) btnTxt.textContent='Writing…';
+
+  const typeMap={
+    initial:`Write the initial bid delivery email. Open directly — reference their address or something specific from the visit. State the key numbers clearly. Explain the value of treatment vs replacement using their exact bid total. Close with a soft, no-pressure CTA. Do NOT open with "I hope this email finds you well" or any filler.`,
+    followup1:`Write a 48-hour follow-up. Do NOT say "just checking in" or "touching base." Reference one SPECIFIC thing from their job notes or situation and add a genuinely useful piece of information about their roof that they'd want to know. Zero pressure.`,
+    followup2:`Write a 5-day follow-up. Client hasn't responded yet. Add real soft urgency — Spokane weather, scheduling, material prices — but keep it genuine. Invite them to push back or ask questions.`,
+    followup3:`Write the final 10-day follow-up. Last message — no hard sell at all. Acknowledge they may have gone another direction or aren't ready. Offer to answer one question. Keep the relationship warm for the future.`,
+    objection:`Address this objection: "${APP.selObj||'general hesitation'}". Acknowledge their concern genuinely first, then use their actual numbers to provide perspective. Sound knowledgeable and respectful, not defensive.`,
+    confirmed:`Write a warm job-confirmed message. Celebrate briefly without being over the top. Confirm next steps (scheduling, day-of expectations). Make them feel confident about their decision.`
+  };
+
+  const prompt=`You are writing an email on behalf of ${APP.owner}, owner of ${APP.company}, a roofing contractor in Spokane, WA.
+
+CLIENT DETAILS:
+- Name: ${bid.cname||'the homeowner'}
+- Email: ${bid.email||'n/a'}
+- Phone: ${bid.phone||'n/a'}
+- Property: ${bid.address||'n/a'}
+- Job type: ${bid.jobType}
+- Bid total: $${Math.round(bid.total).toLocaleString()}
+- Roof size: ${bid.sqft.toLocaleString()} sq ft
+- Job notes: ${bid.notes||'none'}
+- Messages already sent to this client: ${bid.messages.length}
+
+WRITING TASK: ${typeMap[APP.selTpl]||typeMap.initial}
+
+TONE & STYLE RULES (follow these strictly):
+- Sound like a real, experienced Spokane roofing contractor — confident, direct, warm, human
+- Short paragraphs — 2 to 3 sentences maximum each
+- Use ${fname}'s first name once near the start, not repeatedly
+- Reference SPECIFIC details from their job — address, dollar amount, roof size, or job notes
+- Never use: "I hope this email finds you well", "per my last email", "circle back", "touch base", "reach out", "synergy", or any corporate filler
+- The savings vs full replacement figure is a powerful close — use it where relevant with their actual numbers
+- Sign off exactly as: ${APP.owner} / ${APP.company} / ${APP.phone}
+
+OUTPUT FORMAT — return valid JSON only, no markdown code fences, no extra text:
+{"subject":"the email subject line","body":"the full message body using \\n for line breaks"}`;
+
+  try {
+    const res=await fetch(API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':APP.akey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){
+      const err=await res.json().catch(()=>({}));
+      throw new Error(err.error?.message||`API error ${res.status}`);
+    }
+    const data=await res.json();
+    const raw=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    let parsed;
+    try{ parsed=JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+    catch(e){ parsed={subject:'Follow-up on your roofing estimate',body:raw}; }
+    const subEl=document.getElementById('ai-subject');
+    const bodyEl=document.getElementById('ai-body');
+    if(subEl) subEl.value=parsed.subject||'';
+    if(bodyEl) bodyEl.value=parsed.body||raw;
+    toast('Message generated for '+fname);
+  } catch(e){
+    const bodyEl=document.getElementById('ai-body');
+    if(bodyEl) bodyEl.value='Error: '+e.message+'\n\nCheck your API key in Settings and try again.';
+    toast('Error: '+e.message.substring(0,50));
+  }
+  APP.generating=false;
+  if(btn) btn.disabled=false;
+  if(spin) spin.style.display='none';
+  if(btnTxt) btnTxt.textContent='✦ Regenerate';
+}
+
+function sendCommsMsg(bidId, channel){
+  const bid=APP.bids.find(b=>b.id===bidId); if(!bid) return;
+  const body=document.getElementById('ai-body')?.value?.trim();
+  const subject=document.getElementById('ai-subject')?.value?.trim();
+  if(!body){toast('Generate or write a message first');return;}
+  const dt=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  bid.messages.push({sender:'You',date:dt,channel,subject:subject||'',body,status:channel==='email'?'Sent — awaiting open':'Sent'});
+  if(bid.stage==='new') bid.stage='sent';
+  else if(bid.stage==='sent') bid.stage='follow';
+  saveBids(); renderCommsList(); renderCommsStats(); renderCommsDetail(bidId);
+  toast(`Sent to ${(bid.cname||'client').split(' ')[0]} via ${channel.toUpperCase()}`);
+}
+
+function setStage(bidId,stage){
+  const bid=APP.bids.find(b=>b.id===bidId); if(!bid) return;
+  bid.stage=stage; saveBids();
+  renderCommsList(); renderCommsStats(); renderCommsDetail(bidId);
+  toast(`${(bid.cname||'Client').split(' ')[0]} → ${stageLabel(stage)}`);
+}
+
+function activateSeq(bidId){
+  const bid=APP.bids.find(b=>b.id===bidId); if(!bid) return;
+  toast(`Sequence activated for ${(bid.cname||'client').split(' ')[0]} — 5 messages scheduled`);
+}
+
+function copyMsg(){
+  const el=document.getElementById('ai-body');
+  if(!el||!el.value){toast('Nothing to copy');return;}
+  navigator.clipboard.writeText(el.value).then(()=>toast('Copied to clipboard'));
+}
+
+// ═══════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+renderShGrid();
+renderShingleEditor();
+loadSettingsForm();
+// fix nav click handlers after DOM is ready
+document.getElementById('nav-est').onclick = ()=>showPage('estimator');
+document.getElementById('nav-bank').onclick = ()=>showPage('bank');
+document.getElementById('nav-comms').onclick = ()=>showPage('comms');
+document.getElementById('nav-settings').onclick = ()=>showPage('settings');
+</script>
+</body>
+</html>
